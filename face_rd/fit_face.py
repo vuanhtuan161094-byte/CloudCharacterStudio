@@ -191,8 +191,12 @@ def main(sheet,out):
     vendor=out.parent/"vendor";vendor.mkdir(exist_ok=True)
     receipt={"status":"FAILED","visual_acceptance":"PENDING","device":DEV,"input":sheet.name,"source_sha256":hashlib.sha256(sheet.read_bytes()).hexdigest()}
     try:
-        assert DEV=="cuda","Select a free GPU runtime in Colab. No paid compute required."
-        receipt["gpu"]=torch.cuda.get_device_name(0)
+        if DEV=="cuda":
+            receipt["gpu"]=torch.cuda.get_device_name(0)
+        else:
+            torch.set_num_threads(2)
+            receipt["gpu"]=None
+            receipt["cpu_note"]="Small 468-vertex fitting runs on CPU; no CUDA required."
         receipt["torch"]=torch.__version__
         obj=vendor/"canonical.obj";model=vendor/"face_landmarker.task"
         receipt["canonical_sha256"]=get(OBJ_URL,obj)

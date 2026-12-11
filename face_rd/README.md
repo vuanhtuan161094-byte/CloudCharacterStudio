@@ -17,3 +17,6 @@ Owner selected C. Freeze DE03 commit 37f7d1a9f84013bef13f094d36720713f802558b, C
 
 ## Run
 Open DE04_Colab_GPU.ipynb from dark-empress/de01, choose free GPU T4 if available, Run all, upload only the approved five-angle portrait sheet. The notebook downloads a ZIP even if failure occurs. No paid GPU. Availability not guaranteed. Colab has not run yet; no inference or GPU claims. Synthetic solver check is executed at the start of the actual GPU run; no synthetic evidence is a real reference fit.
+
+## DE04.1 — private-input offline CPU route
+Owner asked assistant to do all feasible work. The current assistant execution environment has CPU PyTorch but no MediaPipe and cannot fetch model dependencies directly. The 468-point optimization does not require a GPU. Allow CPU, cap torch threads to 2. A branch-only dependency workflow packages the official pinned public software and model downloads with checksum provenance, source script and license. No owner reference images, landmarks, credentials or generated character assets are sent to the public runner. Use the bundle locally with the private input and existing PyTorch. Colab remains an alternate environment. This is dependency preparation, not a completed face fit. No change to DE03 or main.

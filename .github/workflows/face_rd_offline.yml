@@ -1,0 +1,35 @@
+name: DE04 offline CPU dependencies
+on:
+  push:
+    branches: ['dark-empress/de01']
+    paths:
+      - '.github/workflows/face_rd_offline.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned public dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p offline/wheels offline/vendor
+          python -m py_compile face_rd/fit_face.py
+          python -m pip download --only-binary=:all: --no-deps --dest offline/wheels 'mediapipe==0.10.32' 'flatbuffers==25.9.23' 'sounddevice==0.5.3'
+          echo '4b0941fbbbce41862f13cb1850c4878c13dbc62cd5e81e74880051b7a20ce3b6  offline/wheels/mediapipe-0.10.32-py3-none-manylinux_2_28_x86_64.whl' | sha256sum -c -
+          curl --fail --location --retry 2 --max-time 90 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' -o offline/vendor/face_landmarker.task
+          curl --fail --location --retry 2 --max-time 60 'https://raw.githubusercontent.com/google-ai-edge/mediapipe/cad7f3ab99ebf175947e40c5252c642612aae927/mediapipe/modules/face_geometry/data/canonical_face_model.obj' -o offline/vendor/canonical.obj
+          test "$(git hash-object offline/vendor/canonical.obj)" = '0e666d1c4e75949d1639c2bcf347a38da4834164'
+          curl --fail --location --retry 2 --max-time 60 'https://raw.githubusercontent.com/google-ai-edge/mediapipe/cad7f3ab99ebf175947e40c5252c642612aae927/LICENSE' -o offline/MEDIAPIPE_LICENSE.txt
+          cp face_rd/fit_face.py offline/
+          git rev-parse HEAD > offline/source_commit.txt
+          (cd offline; sha256sum wheels/* vendor/* fit_face.py MEDIAPIPE_LICENSE.txt source_commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DE04-public-dependencies
+          path: offline/
+          retention-days: 1
+          if-no-files-found: error
