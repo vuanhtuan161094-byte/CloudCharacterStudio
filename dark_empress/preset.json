@@ -14,12 +14,12 @@
     "macro": {
       "gender": 0,
       "age": 0.5,
-      "muscle": 0.25,
-      "weight": 0.43,
-      "proportions": 0.85,
-      "height": 0.75,
-      "cupsize": 1,
-      "firmness": 0.58,
+      "muscle": 0.15,
+      "weight": 0.4,
+      "proportions": 0.93,
+      "height": 0.62,
+      "cupsize": 0.9,
+      "firmness": 0.62,
       "race": {
         "asian": 0.85,
         "caucasian": 0.15,
@@ -27,20 +27,42 @@
       }
     },
     "targets": {
-      "legs/upperlegs-height-incr": 0.65,
-      "legs/lowerlegs-height-incr": 0.7,
-      "torso/measure-waist-circ-decr": 0.4,
-      "hip/hip-scale-horiz-incr": 0.22,
-      "chin/chin-width-decr": 0.22,
-      "head/head-scale-horiz-decr": 0.12,
-      "nose/nose-scale-horiz-decr": 0.14,
-      "nose/nose-scale-depth-incr": 0.12,
-      "eyes/l-eye-scale-incr": 0.15,
-      "eyes/r-eye-scale-incr": 0.15,
-      "mouth/mouth-upperlip-volume-incr": 0.12,
-      "mouth/mouth-lowerlip-volume-incr": 0.12,
-      "legs/measure-thigh-circ-decr": 0.16,
-      "legs/measure-calf-circ-decr": 0.15
+      "legs/upperlegs-height-incr": 0.78,
+      "legs/lowerlegs-height-incr": 0.82,
+      "torso/measure-waist-circ-decr": 0.62,
+      "hip/hip-scale-horiz-incr": 0.3,
+      "chin/chin-width-decr": 0.48,
+      "head/head-scale-horiz-decr": 0.1,
+      "nose/nose-scale-horiz-decr": 0.25,
+      "nose/nose-scale-depth-incr": 0.08,
+      "eyes/l-eye-scale-incr": 0.53,
+      "eyes/r-eye-scale-incr": 0.53,
+      "mouth/mouth-upperlip-volume-incr": 0.26,
+      "mouth/mouth-lowerlip-volume-incr": 0.22,
+      "legs/measure-thigh-circ-decr": 0.21,
+      "legs/measure-calf-circ-decr": 0.22,
+      "hip/hip-waist-up": 0.2,
+      "torso/measure-napetowaist-dist-decr": 0.2,
+      "torso/measure-waisttohip-dist-decr": 0.12,
+      "torso/measure-shoulder-dist-decr": 0.14,
+      "neck/neck-scale-horiz-decr": 0.15,
+      "neck/measure-neck-height-incr": 0.13,
+      "chin/chin-jaw-drop-decr": 0.18,
+      "chin/chin-bones-decr": 0.16,
+      "chin/chin-height-decr": 0.12,
+      "nose/nose-point-width-decr": 0.17,
+      "nose/nose-width1-decr": 0.12,
+      "nose/nose-width2-decr": 0.12,
+      "mouth/mouth-scale-horiz-decr": 0.07,
+      "mouth/mouth-angles-up": 0.1,
+      "eyes/l-eye-height1-incr": 0.22,
+      "eyes/l-eye-height2-incr": 0.2,
+      "cheek/l-cheek-volume-incr": 0.17,
+      "cheek/l-cheek-bones-decr": 0.1,
+      "eyes/r-eye-height1-incr": 0.22,
+      "eyes/r-eye-height2-incr": 0.2,
+      "cheek/r-cheek-volume-incr": 0.17,
+      "cheek/r-cheek-bones-decr": 0.1
     },
     "rig": "game_engine",
     "skin": "young_asian_female.mhmat",
@@ -62,7 +84,7 @@
       ],
       [
         "hair",
-        "short01.mhclo",
+        "long01.mhclo",
         "Hair"
       ],
       [
@@ -70,6 +92,25 @@
         "female_sportsuit01.mhclo",
         "Clothes"
       ]
-    ]
-  }
+    ],
+    "art": {
+      "skin_tint": [
+        1,
+        0.93,
+        0.96
+      ],
+      "skin_roughness": 0.39,
+      "subsurface_weight": 0.08,
+      "hair_tint": [
+        0.38,
+        0.28,
+        0.31
+      ],
+      "hair_roughness": 0.36,
+      "eye_roughness": 0.24,
+      "face_masks": "geometry-anchored UV albedo; no reference-image projection",
+      "body_smoothing_render_levels": 1
+    }
+  },
+  "revision": "DE02_ART_CANDIDATE_01"
 }

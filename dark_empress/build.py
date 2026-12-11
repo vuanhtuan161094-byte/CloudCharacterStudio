@@ -3,6 +3,8 @@ import bpy, sys, json, math, hashlib, importlib
 from pathlib import Path
 from mathutils import Vector
 from itertools import product
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from art_pass import art_pass
 
 args=sys.argv[sys.argv.index("--")+1:]
 preset_path,pack_dir,out_dir=map(Path,args)
@@ -73,6 +75,8 @@ for mat in parts["Hair"].data.materials:
                 node.inputs["Base Color"].default_value=(0.025,0.018,0.02,1)
 
 bpy.context.view_layer.update()
+art_report=art_pass(body,parts,cfg["art"])
+bpy.context.view_layer.update()
 deps=bpy.context.evaluated_depsgraph_get()
 def bounds(obj):
     ev=obj.evaluated_get(deps)
@@ -87,13 +91,14 @@ center=(hi+lo)*0.5
 scene=bpy.context.scene
 scene.render.engine="CYCLES"
 scene.cycles.device="CPU"
-scene.cycles.samples=24
+scene.cycles.samples=32
 scene.cycles.use_denoising=True
 scene.render.image_settings.file_format="PNG"
 scene.render.resolution_percentage=100
 scene.render.film_transparent=False
-scene.world.color=(0.12,0.12,0.12)
+scene.world.color=(0.075,0.075,0.075)
 scene.view_settings.view_transform="AgX"
+scene.view_settings.exposure=-0.20
 def aim(obj,point):
     obj.rotation_euler=(Vector(point)-obj.location).to_track_quat("-Z","Y").to_euler()
 def light(name,loc,power,size):
@@ -105,9 +110,9 @@ def light(name,loc,power,size):
     scene.collection.objects.link(ob)
     ob.location=loc
     aim(ob,center)
-light("DE_Key",center+Vector((2,-3,2.5)),450,3.0)
-light("DE_Fill",center+Vector((-2,-2,1.2)),250,2.5)
-light("DE_Rim",center+Vector((0,2,2)),400,2.0)
+light("DE_Key",center+Vector((2,-3,2.5)),360,2.0)
+light("DE_Fill",center+Vector((-2,-2,1.2)),145,2.4)
+light("DE_Rim",center+Vector((0,2,2)),310,1.8)
 cam_data=bpy.data.cameras.new("DE_ReviewCamera")
 cam=bpy.data.objects.new("DE_ReviewCamera",cam_data)
 scene.collection.objects.link(cam)
@@ -122,8 +127,8 @@ def render(name,deg,face=False):
     cam.location=point+Vector((math.sin(angle)*4,-math.cos(angle)*4,0))
     aim(cam,point)
     cam_data.ortho_scale=h*(0.30 if face else 1.15)
-    scene.render.resolution_x=720 if face else 640
-    scene.render.resolution_y=720 if face else 896
+    scene.render.resolution_x=900 if face else 720
+    scene.render.resolution_y=900 if face else 1008
     scene.render.filepath=str(out_dir/(name+".png"))
     bpy.ops.render.render(write_still=True)
     renders.append(name+".png")
@@ -135,11 +140,14 @@ cam_data.ortho_scale=h*1.15
 scene.render.resolution_x=640
 scene.render.resolution_y=896
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(out_dir/"DE01_master.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(out_dir/"DE02_master.blend"))
 for name,deg in [("body_front",0),("body_45",45),("body_side",90),("body_back",180)]:
     render(name,deg)
-for name,deg in [("face_front",0),("face_45",45)]:
+for name,deg in [("face_front",0),("face_45",45),("face_side",90)]:
     render(name,deg,True)
+parts["Hair"].hide_render=True
+render("body_back_no_hair",180)
+parts["Hair"].hide_render=False
 
 # Export a duplicate with masks and helper geometry removed, preserving original shape keys in BLEND.
 export_root=Export.create_character_copy(body,name_suffix="_export")
@@ -151,10 +159,10 @@ export_root.select_set(True)
 for child in Object.get_list_of_children(export_root):
     child.select_set(True)
 bpy.context.view_layer.objects.active=export_root
-bpy.ops.export_scene.gltf(filepath=str(out_dir/"DE01_preview.glb"),export_format="GLB",use_selection=True,export_animations=False)
+bpy.ops.export_scene.gltf(filepath=str(out_dir/"DE02_preview.glb"),export_format="GLB",use_selection=True,export_animations=False)
 # Validate the GLB container includes skin and mesh data, not merely a valid file header.
 import struct
-raw=(out_dir/"DE01_preview.glb").read_bytes()
+raw=(out_dir/"DE02_preview.glb").read_bytes()
 magic,version,total,jlen,jtype=struct.unpack_from("<4sIIII",raw)
 assert magic==b"glTF" and version==2 and total==len(raw) and jtype==0x4E4F534A
 gltf=json.loads(raw[20:20+jlen])
@@ -162,7 +170,7 @@ assert gltf.get("skins") and gltf.get("meshes")
 assert any("JOINTS_0" in primitive["attributes"] for mesh in gltf["meshes"] for primitive in mesh["primitives"])
 manifest={
     "status":"TECHNICAL_CANDIDATE_ONLY","visual_acceptance":"PENDING",
-    "owner_preset":p["owner_preset"],"prototype_mapping":cfg,
+    "owner_preset":p["owner_preset"],"prototype_mapping":cfg,"revision":p["revision"],"art_pass":art_report,
     "blender":bpy.app.version_string,"mpfb_source":"d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
     "body_vertices":len(body.data.vertices),"body_polygons":len(body.data.polygons),
     "uv_layers":len(body.data.uv_layers),"shape_keys":len(body.data.shape_keys.key_blocks) if body.data.shape_keys else 0,
@@ -170,7 +178,7 @@ manifest={
     "glb_meshes":len(gltf["meshes"]),"glb_skins":len(gltf["skins"]),
     "renders":renders,"pose_acceptance":"NOT_TESTED","clipping_acceptance":"NOT_TESTED",
     "reference_images_uploaded":False,"final_face_hair_costume":False,
-    "files":{n:hashlib.sha256((out_dir/n).read_bytes()).hexdigest() for n in ["DE01_master.blend","DE01_preview.glb",*renders]}
+    "files":{n:hashlib.sha256((out_dir/n).read_bytes()).hexdigest() for n in ["DE01_master.blend","DE02_preview.glb",*renders]}
 }
 (out_dir/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print(json.dumps(manifest,indent=2))
