@@ -1,0 +1,59 @@
+name: CHIBI01 R05 Orientation and Color
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/character_r05.yml'
+      - 'scripts/review_r05.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CHIBI01-R04-actual-character-candidate
+          run-id: 48694757236
+          github-token: ${{ github.token }}
+          path: input_r04
+      - name: Review the same mesh upright
+        run: |
+          bash scripts/install_blender.sh
+          .blender/blender -b --factory-startup --python-exit-code 1 -P scripts/review_r05.py -- --input input_r04/raw/0/mesh.glb --out output/r05
+      - name: Check and compose real render evidence
+        run: |
+          python -m pip install Pillow
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageOps
+          out=Path('output/r05'); d=json.loads((out/'manifest.json').read_text())
+          assert d['triangles']==144990 and len(d['images'])==18
+          assert d['visual_acceptance']=='PENDING'
+          for name in d['images']:
+              im=Image.open(out/name)
+              assert im.size==(640,640)
+          assert (out/'chibi01_R05_review.blend').read_bytes()[:7]==b'BLENDER'
+          assert (out/'chibi01_R05_candidate.glb').read_bytes()[:4]==b'glTF'
+          tiles=[(Path('reference/chibi01.webp'),'SOURCE CONCEPT')]+[(out/n,n[:-4]) for n in d['images']]
+          sheet=Image.new('RGB',(4*336,5*370),(31,32,40))
+          draw=ImageDraw.Draw(sheet)
+          for i,(path,label) in enumerate(tiles):
+              im=ImageOps.contain(Image.open(path).convert('RGB'),(320,330))
+              x=(i%4)*336;y=(i//4)*370
+              sheet.paste(im,(x+(336-im.width)//2,y+8+(330-im.height)//2))
+              draw.text((x+12,y+345),label,fill=(230,230,230))
+          sheet.save(out/'R05_actual_render_comparison.png')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHIBI01-R05-review
+          path: output/r05/
+          retention-days: 7
+          if-no-files-found: warn
