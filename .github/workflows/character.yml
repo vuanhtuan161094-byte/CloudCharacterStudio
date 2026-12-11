@@ -1,0 +1,81 @@
+name: CHIBI-01 Character Reconstruction R04
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/character.yml'
+      - 'reference/chibi01.webp'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chibi01-r04
+  cancel-in-progress: true
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MAX_JOBS: '2'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy==1.26.4' 'Pillow==10.4.0' 'huggingface-hub==0.17.3' 'transformers==4.35.0' 'tokenizers==0.14.1' 'omegaconf==2.3.0' 'einops==0.7.0' 'trimesh==4.0.5' 'onnxruntime==1.20.1' 'opencv-python-headless<4.12' 'rembg==2.0.65' 'imageio[ffmpeg]' 'xatlas==0.0.9' 'moderngl==5.10.0' 'pybind11>=2.10,<3' scikit-build-core 'cmake<4' ninja
+          python -m pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
+          python -c "import torch, torchmcubes, transformers, rembg; print(torch.__version__)"
+      - name: Verify approved CHIBI-01 reference and reconstruct actual model
+        run: |
+          echo '6a88728ebabe949b35850264d62db3341b7fcd65499d0440ebb0decf3803f31f  reference/chibi01.webp' | sha256sum -c -
+          mkdir -p output/chibi01
+          cp reference/chibi01.webp output/chibi01/source_reference.webp
+          python -c "from PIL import Image; Image.open('reference/chibi01.webp').convert('RGB').save('output/chibi01/reference.png')"
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git /tmp/TripoSR
+          git -C /tmp/TripoSR rev-parse HEAD > output/chibi01/upstream-revision.txt
+          cd /tmp/TripoSR
+          python run.py "$GITHUB_WORKSPACE/output/chibi01/reference.png" --device cpu --output-dir "$GITHUB_WORKSPACE/output/chibi01/raw" --model-save-format glb --mc-resolution 256 --chunk-size 4096
+          test -s "$GITHUB_WORKSPACE/output/chibi01/raw/0/mesh.glb"
+      - name: Blender actual character visual review
+        run: |
+          bash scripts/install_blender.sh
+          .blender/blender -b --factory-startup --python-exit-code 1 -P scripts/studio.py -- --mode character --input output/chibi01/raw/0/mesh.glb --out output/chibi01/review --resolution 640
+          python scripts/verify.py output/chibi01/review
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import json, hashlib
+          out=Path('output/chibi01')
+          rev=out/'review'
+          d=json.loads((rev/'manifest.json').read_text())
+          src=out/'source_reference.webp'
+          raw=out/'raw/0/mesh.glb'
+          assert hashlib.sha256(src.read_bytes()).hexdigest()=='6a88728ebabe949b35850264d62db3341b7fcd65499d0440ebb0decf3803f31f'
+          assert d['input_sha256']==hashlib.sha256(raw.read_bytes()).hexdigest()
+          assert d['is_character'] and len(d['images'])==12
+          tiles=[(src,'SOURCE CONCEPT')]+[(rev/x,x.replace('character_','').replace('.png','')) for x in d['images']]
+          sheet=Image.new('RGB',(4*336,4*370),(31,32,40))
+          draw=ImageDraw.Draw(sheet)
+          for i,(p,label) in enumerate(tiles):
+              im=ImageOps.contain(Image.open(p).convert('RGB'),(320,330))
+              x=(i%4)*336;y=(i//4)*370
+              sheet.paste(im,(x+(336-im.width)//2,y+8+(330-im.height)//2))
+              draw.text((x+12,y+345),label,fill=(230,230,230))
+          sheet.save(out/'character_review_contact_sheet.png')
+          (out/'receipt.json').write_text(json.dumps({'input_kind':'APPROVED_CHIBI01_REFERENCE','source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'candidate_sha256':hashlib.sha256(raw.read_bytes()).hexdigest(),'triangles':d['triangles_total'],'images':d['images'],'character_prototype':True,'reconstruction_resolution':256,'status':'REAL_MESH_CANDIDATE_NOT_ARTISTICALLY_ACCEPTED','rigging':'NOT_DONE','visual_acceptance':'PENDING'},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHIBI01-R04-actual-character-candidate
+          path: output/chibi01/
+          retention-days: 7
+          if-no-files-found: warn

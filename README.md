@@ -1,6 +1,6 @@
 # CloudCharacterStudio — R01/R02
 
-Independent research studio for premium stylized chibi 3D characters. Public source code only: do not commit reference art or generated character assets without clearance. No game repositories, no Codex Cloud, no paid compute.
+Independent research studio for premium stylized chibi 3D characters. CHIBI-01 source artwork cleared by owner for this public research repository on 2026-12-11. No game repositories, no Codex Cloud, no paid compute.
 
 ## Cloud Blender proof
 GitHub Actions runs a single CPU probe on changes to the installer/workflow/scripts (and supports manual dispatch). Use the standard public Linux runner only. Time limit: 25 minutes; artifact retention: 3 days. The probe is an abstract curved geometry/material sample, not a character.
@@ -16,3 +16,6 @@ Open CloudCharacterStudio_R01.ipynb in Google Colab using a free GPU. Upload the
 - https://research.google.com/colaboratory/faq.html
 
 R02 gates: actual headless Blender output; visual review; candidate GLB and 12 actual review renders; subsequent cleanup, toon materials and rigging.
+
+## R04 — CHIBI-01
+Owner approved publication of the specific CHIBI-01 reference and output. The successful R03 CPU proof is reused for the real character. Run CHIBI-01 Character Reconstruction R04; download the artifact containing actual GLB, BLEND and twelve Blender renders. Geometry and visual quality are not automatically accepted. Source artwork: reference/chibi01.webp. No other game assets are included.
