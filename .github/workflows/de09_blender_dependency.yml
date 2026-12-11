@@ -1,0 +1,33 @@
+name: DE09 Blender portable dependency
+on:
+  push:
+    branches: ['dark-empress/de01']
+    paths: ['.github/workflows/de09_blender_dependency.yml']
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download official Blender 4.5.16 LTS
+        run: |
+          set -euxo pipefail
+          N=blender-4.5.16-linux-x64.tar.xz
+          URL=https://mirror.blender.org/release/Blender4.5
+          curl -fL --retry 1 --connect-timeout 20 --max-time 240 "$URL/$N" -o "$N"
+          curl -fL --retry 1 --max-time 40 "$URL/blender-4.5.16.sha256" -o all.sha256
+          awk -v f="$N" '$2==f || $2=="*"f' all.sha256 > blender.sha256
+          test -s blender.sha256
+          sha256sum -c blender.sha256
+          mkdir -p chunks
+          split -b 48M -d -a 2 "$N" chunks/blender.part.
+          (cd chunks && sha256sum blender.part.* > chunks.sha256)
+          cp blender.sha256 chunks/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DE09-blender-official-portable
+          path: chunks/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
