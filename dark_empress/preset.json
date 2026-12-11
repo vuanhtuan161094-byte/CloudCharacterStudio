@@ -1,0 +1,75 @@
+{
+  "id": "DARK_EMPRESS_01",
+  "age_design": 27,
+  "owner_preset": {
+    "legs": 100,
+    "bust": 100,
+    "waist": 30,
+    "hips": 70,
+    "face": "cold",
+    "outfit": "empress",
+    "hair": "black"
+  },
+  "prototype": {
+    "macro": {
+      "gender": 0,
+      "age": 0.5,
+      "muscle": 0.25,
+      "weight": 0.43,
+      "proportions": 0.85,
+      "height": 0.75,
+      "cupsize": 1,
+      "firmness": 0.58,
+      "race": {
+        "asian": 0.85,
+        "caucasian": 0.15,
+        "african": 0
+      }
+    },
+    "targets": {
+      "legs/upperlegs-height-incr": 0.65,
+      "legs/lowerlegs-height-incr": 0.7,
+      "torso/measure-waist-circ-decr": 0.4,
+      "hip/hip-scale-horiz-incr": 0.22,
+      "chin/chin-width-decr": 0.22,
+      "head/head-scale-horiz-decr": 0.12,
+      "nose/nose-scale-horiz-decr": 0.14,
+      "nose/nose-scale-depth-incr": 0.12,
+      "eyes/l-eye-scale-incr": 0.15,
+      "eyes/r-eye-scale-incr": 0.15,
+      "mouth/mouth-upperlip-volume-incr": 0.12,
+      "mouth/mouth-lowerlip-volume-incr": 0.12,
+      "legs/measure-thigh-circ-decr": 0.16,
+      "legs/measure-calf-circ-decr": 0.15
+    },
+    "rig": "game_engine",
+    "skin": "young_asian_female.mhmat",
+    "assets": [
+      [
+        "eyes",
+        "high-poly.mhclo",
+        "Eyes"
+      ],
+      [
+        "eyebrows",
+        "eyebrow001.mhclo",
+        "Eyebrows"
+      ],
+      [
+        "eyelashes",
+        "eyelashes01.mhclo",
+        "Eyelashes"
+      ],
+      [
+        "hair",
+        "short01.mhclo",
+        "Hair"
+      ],
+      [
+        "clothes",
+        "female_sportsuit01.mhclo",
+        "Clothes"
+      ]
+    ]
+  }
+}

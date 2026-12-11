@@ -1,0 +1,49 @@
+name: Dark Empress DE01-DE02 first human
+on:
+  push:
+    branches: ['dark-empress/de01']
+    paths:
+      - 'dark_empress/**'
+      - '.github/workflows/dark_empress_de01.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dark-empress-de01
+  cancel-in-progress: false
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preflight
+        run: |
+          python -m py_compile dark_empress/build.py
+          python -m json.tool dark_empress/preset.json >/dev/null
+          bash -n dark_empress/run.sh
+          mkdir -p output/de01
+      - name: Build genuine Blender human prototype
+        run: bash dark_empress/run.sh
+      - name: Verify evidence
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          p=Path('output/de01')
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['visual_acceptance']=='PENDING'
+          assert m['bones']>20 and m['shape_keys']>0 and m['uv_layers']>0
+          assert m['glb_skins']>0 and len(m['renders'])==6
+          for n,h in m['files'].items():
+              assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+          for n in m['renders']:
+              assert (p/n).read_bytes()[:8]==bytes.fromhex('89504e470d0a1a0a')
+          print('Technical receipt verified; artistic acceptance pending.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DARK-EMPRESS-DE01-actual-review
+          path: output/de01/
+          retention-days: 3
+          if-no-files-found: warn
