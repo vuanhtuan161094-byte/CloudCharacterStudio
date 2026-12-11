@@ -1,0 +1,97 @@
+name: R14 Blender portable CPU runtime
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r14_blender_runtime.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtain verified official Blender runtime
+        run: |
+          set -euo pipefail
+          V=4.5.16
+          F=blender-${V}-linux-x64.tar.xz
+          URL=https://download.blender.org/release/Blender4.5
+          mkdir -p /tmp/runtime
+          cd /tmp/runtime
+          curl --fail --location --retry 2 --max-time 300 "$URL/$F" -o "$F"
+          curl --fail --location --retry 2 --max-time 60 "$URL/blender-$V.sha256" -o official.sha256
+          awk -v f="$F" '$2==f || $2=="*"f {print}' official.sha256 > verified.sha256
+          test -s verified.sha256
+          sha256sum -c verified.sha256
+          split -b 64M -d -a 2 "$F" part-
+          ls -lh part-* verified.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-checksum
+          path: /tmp/runtime/verified.sha256
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-00
+          path: /tmp/runtime/part-00
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-01
+          path: /tmp/runtime/part-01
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-02
+          path: /tmp/runtime/part-02
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-03
+          path: /tmp/runtime/part-03
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-04
+          path: /tmp/runtime/part-04
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-05
+          path: /tmp/runtime/part-05
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-06
+          path: /tmp/runtime/part-06
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-07
+          path: /tmp/runtime/part-07
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-runtime-08
+          path: /tmp/runtime/part-08
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: ignore
