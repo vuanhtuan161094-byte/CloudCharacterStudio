@@ -1,0 +1,33 @@
+name: R17 CMU human motion inputs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r17_motion_inputs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch pinned motion data and original use terms
+        run: |
+          set -euo pipefail
+          mkdir -p motion
+          base=https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871
+          for clip in 02_01 02_02 02_03 02_07 02_08 02_09; do
+            curl -fL --retry 2 --max-time 60 "$base/data/002/$clip.bvh" -o "motion/$clip.bvh"
+            grep -q '^HIERARCHY' "motion/$clip.bvh"
+            grep -q '^MOTION' "motion/$clip.bvh"
+          done
+          curl -fL --retry 2 "$base/READMEFIRST.txt" -o motion/READMEFIRST.txt
+          echo '09a07f54f3bbb58797325f009282d0b2048a2871' > motion/upstream-revision.txt
+          cd motion
+          sha256sum *.bvh READMEFIRST.txt upstream-revision.txt > SHA256SUMS
+          ls -lh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R17-CMU-motion-inputs
+          path: motion/
+          retention-days: 7
