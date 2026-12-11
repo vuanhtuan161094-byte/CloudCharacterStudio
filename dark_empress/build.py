@@ -129,7 +129,12 @@ def render(name,deg,face=False):
     renders.append(name+".png")
 
 # Save original editable asset, not export-baked mesh.
-bpy.ops.wm.pack_all()
+cam.location=center+Vector((0,-4,0))
+aim(cam,center)
+cam_data.ortho_scale=h*1.15
+scene.render.resolution_x=640
+scene.render.resolution_y=896
+bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(out_dir/"DE01_master.blend"))
 for name,deg in [("body_front",0),("body_45",45),("body_side",90),("body_back",180)]:
     render(name,deg)

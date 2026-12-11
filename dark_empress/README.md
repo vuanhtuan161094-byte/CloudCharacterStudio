@@ -16,3 +16,6 @@ Branch-only public standard GitHub Actions CPU workflow; 35-minute cap, read-onl
 - https://docs.blender.org/manual/en/4.5/advanced/command_line/extension_arguments.html
 
 Status at commit: implementation authored; cloud execution and actual visual review pending. No claim of AAA face fidelity, final textures, facial rig, animation readiness, or final modular outfit.
+
+## DE01.1 — exact CI blocker and Colab fallback
+Run 48731217866 / job 149800751872 installed Blender 4.5.16 and MPFB 2.0.18, reached the save stage, then failed because bpy.ops.wm.pack_all is not a Blender operator. Replace only with bpy.ops.file.pack_all; initialize the saved review camera before saving. No morph changes. No rendered result in run #1. The Colab notebook DE01_Colab_CPU.ipynb clones this isolated branch and runs the same CPU script, packages a receipt on success or failure, and records the exact commit. It is an alternative execution environment, not a new AI reconstruction method. No GPU required for MPFB. Colab availability and runtime duration are not guaranteed. Notebook execution not yet verified.
