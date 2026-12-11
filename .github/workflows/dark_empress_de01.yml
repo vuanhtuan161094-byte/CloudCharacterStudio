@@ -1,4 +1,4 @@
-name: Dark Empress DE02 human art candidate
+name: Dark Empress DE03 hybrid pilot
 on:
   push:
     branches: ['dark-empress/de01']
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Preflight
         run: |
-          python -m py_compile dark_empress/build.py dark_empress/art_pass.py
+          python -m py_compile dark_empress/build.py dark_empress/art_pass.py dark_empress/hybrid_pilot.py
           python -m json.tool dark_empress/preset.json >/dev/null
           bash -n dark_empress/run.sh
           mkdir -p output/de01
@@ -33,7 +33,9 @@ jobs:
           m=json.loads((p/'manifest.json').read_text())
           assert m['visual_acceptance']=='PENDING'
           assert m['bones']>20 and m['shape_keys']>0 and m['uv_layers']>0
-          assert m['glb_skins']>0 and len(m['renders'])==8
+          assert m['glb_skins']>0 and len(m['renders'])==6
+          assert m['sculpt']['changed_vertices']>100 and m['groom']['strand_count']>=3000
+          assert m['files'].get('DE03_master.blend') and m['files'].get('DE03_game_preview.glb')
           for n,h in m['files'].items():
               assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
           for n in m['renders']:
@@ -43,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DARK-EMPRESS-DE02-art-review
+          name: DARK-EMPRESS-DE03-hybrid-pilot
           path: output/de01/
           retention-days: 3
           if-no-files-found: warn

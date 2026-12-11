@@ -145,9 +145,9 @@ def art_pass(body,parts,cfg):
                 def tint(k,color,strength):
                     f=mask[...,k,None]*strength
                     a[...,:3]=a[...,:3]*(1-f)+np.array(color,dtype=np.float32)*f
-                tint(0,[0.74,0.29,0.37],0.25)
-                tint(1,[0.43,0.23,0.29],0.20)
-                tint(2,[0.65,0.18,0.24],0.25)
+                tint(0,[0.74,0.29,0.37],0.34)
+                tint(1,[0.43,0.23,0.29],0.24)
+                tint(2,[0.65,0.18,0.24],0.36)
                 tint(3,[0.18,0.07,0.08],0.83)
                 report["makeup_uv_pixels"]=int(np.count_nonzero(mask[...,0]>0.1))
             return a

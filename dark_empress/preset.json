@@ -96,11 +96,11 @@
     "art": {
       "skin_tint": [
         1,
-        0.93,
-        0.96
+        0.95,
+        0.97
       ],
-      "skin_roughness": 0.39,
-      "subsurface_weight": 0.08,
+      "skin_roughness": 0.43,
+      "subsurface_weight": 0.105,
       "hair_tint": [
         0.38,
         0.28,
@@ -112,5 +112,5 @@
       "body_smoothing_render_levels": 1
     }
   },
-  "revision": "DE02_ART_CANDIDATE_01"
+  "revision": "DE03_TOTAL_HYBRID_PILOT_01"
 }
