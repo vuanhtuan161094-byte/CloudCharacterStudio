@@ -1,0 +1,13 @@
+# R07 — CHIBI-01 GPU shape comparison
+Status: INPUT PREFLIGHT PASSED LOCALLY; GPU INFERENCE AND BLENDER REVIEW NOT YET EXECUTED.
+Reference lock: all eight files in r06/reference are checksum verified; only the approved REF02 four-view turnaround is used in this first geometry comparison. The other seven are preserved unchanged. No new concept generation, no paid compute, no integration into a game repository.
+
+1. Open CHIBI01_R07_GPU.ipynb in Google Colab, choose a free T4 GPU runtime, review the two model licenses and confirm the runtime/use is within permitted territory. Do not purchase credits or accept a paid accelerator.
+2. Enable the license/territory checkbox in the first code cell, run all cells. The notebook clones the existing public studio repository and the two official upstream repositories, creates an isolated Python 3.10/CUDA environment, and prepares the same four transparent views.
+3. Hunyuan3D-2mv consumes front/back/left/right simultaneously; Hunyuan3D-2.1 consumes front only. Same seed, geometry-only, no texture generation, sequential isolated processes. The two outputs are independent alternatives, not one combined character or training data. An individual failure is recorded and does not overwrite a successful candidate.
+4. Blender CPU imports each genuine GLB and produces six clay views and a .blend review file. The ZIP includes receipts, inputs, meshes, renders and logs. Upload that ZIP back to the conversation. Do not call geometry rendered, rigged, game-ready, or accepted until verified.
+5. Select one winner by reference fidelity (face/hair/robe/boots/silhouette and shape separation) before any retopology, texture projection, rigging or animation. If both are unacceptable, stop.
+
+Official Colab MCP: https://developers.google.com/colab/api/reference/mcp ; endpoint https://colaboratory.googleapis.com/mcp . Authenticated connection and eligible runtime required. A free GPU is not guaranteed. Use native Colab notebook UI if no authorized MCP connection is available; do not circumvent resource limits or run paid services.
+Official upstream: https://github.com/Tencent-Hunyuan/Hunyuan3D-2 ; https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1 .
+Licenses: https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/main/LICENSE and https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE . Community licenses impose territory and distribution conditions, including restrictions on outputs outside territory. Confirm applicable terms and permitted compute region before using; no model weights or generated outputs committed. This is a research comparison, not clearance for commercial/game distribution.
