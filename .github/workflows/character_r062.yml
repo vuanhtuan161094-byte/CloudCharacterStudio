@@ -1,0 +1,86 @@
+name: CHIBI01 R062 targeted geometry repair
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'r062/**'
+      - '.github/workflows/character_r062.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: chibi01-r062
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CHIBI01-R06-hybrid-candidate
+          run-id: 48701554663
+          github-token: ${{ github.token }}
+          path: input_r061
+      - name: Validate exact R061 sources
+        run: |
+          echo 'cfa68ac6470a9c6857e8704a9ac014238206b9d4b782d28fecef025f400d0d8e  input_r061/ai/0/mesh.glb' | sha256sum -c -
+          echo 'e930414024436c2674617d3593fe90d61dd362c7538a4659fb29ce81e87254ff  input_r061/ai/1/mesh.glb' | sha256sum -c -
+          echo 'f2ec26957e98f2de8eddbaa40aa070aea8c356c79714e253cff9856a8f59e411  r062/repair_head.py' | sha256sum -c -
+          echo 'd88fa1df8561508b6b4603d63f26dc6c904ec66549627a1b9c0f722163ab48db  r062/build_r062.py' | sha256sum -c -
+          python -m py_compile r062/repair_head.py r062/build_r062.py
+          python -m pip install 'numpy==1.26.4' 'scipy==1.14.1' 'Pillow==10.4.0'
+          python r062/repair_head.py --prep input_r061/prep
+          mkdir -p output/r062
+          cp input_r061/prep/R062_face_uv.png output/r062/
+      - name: Render repaired actual character in Blender
+        run: |
+          bash scripts/install_blender.sh
+          .blender/blender -b --factory-startup --python-exit-code 1 -P r062/build_r062.py -- --prep input_r061/prep --ai input_r061/ai --out output/r062/review
+      - name: Validate technical evidence and compare actual old and new renders
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          from PIL import Image, ImageOps, ImageDraw
+          p=Path('output/r062/review')
+          d=json.loads((p/'manifest.json').read_text())
+          assert d['source_R05_used'] is False and d['head_ai_used'] is False
+          assert d['source_r061_run']==48701554663
+          assert d['visual_acceptance']=='PENDING' and d['rigging']=='NOT_DONE'
+          assert len(d['input_refs'])==8 and len(d['images'])==18
+          for n in d['images']:
+              im=Image.open(p/n); im.verify()
+              assert im.size==(768,896)
+          assert (p/'CHIBI01_R062_candidate.blend').read_bytes()[:7]==b'BLENDER'
+          for n in ['CHIBI01_R062_candidate.glb','CHIBI01_sword_R062.glb']:
+              assert (p/n).read_bytes()[:4]==b'glTF'
+          def sheet(items,path,cols=4):
+              rows=(len(items)+cols-1)//cols
+              im=Image.new('RGB',(cols*336,rows*418),(32,31,40));draw=ImageDraw.Draw(im)
+              for i,(f,label) in enumerate(items):
+                  pic=ImageOps.contain(Image.open(f).convert('RGB'),(320,378))
+                  x=(i%cols)*336;y=(i//cols)*418
+                  im.paste(pic,(x+(336-pic.width)//2,y+(378-pic.height)//2))
+                  draw.text((x+10,y+389),label,fill=(235,235,240))
+              im.save(path)
+          sheet([(Path('r06/reference/REF01.webp'),'REF01 ORIGINAL'),(Path('r06/reference/REF02.webp'),'REF02 TURNAROUND')]+[(p/n,n[:-4]) for n in d['images']],p/'R062_actual_render_review.png')
+          angles=['character_color_000.png','character_color_315.png','character_color_090.png','character_color_180.png','face_color_000.png','character_clay_000.png','base_head_clay_000.png','hair_clay_180.png']
+          pairs=[]
+          for n in angles:
+              pairs += [(Path('input_r061/review')/n,'R061 '+n[:-4]),(p/n,'R062 '+n[:-4])]
+          sheet(pairs,p/'R061_vs_R062_actual.png')
+          print('Technical gate only. Visual review required.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHIBI01-R062-actual-review
+          path: output/r062/
+          retention-days: 7
+          if-no-files-found: warn
