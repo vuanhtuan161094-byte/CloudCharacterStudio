@@ -41,6 +41,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git /tmp/TripoSR
           git -C /tmp/TripoSR rev-parse HEAD > output/r06/upstream-revision.txt
+          # TripoSR --no-remove-bg skips creation of indexed output folders.
+          mkdir -p "$GITHUB_WORKSPACE/output/r06/ai/0" "$GITHUB_WORKSPACE/output/r06/ai/1"
           cd /tmp/TripoSR
           python run.py "$GITHUB_WORKSPACE/output/r06/prep/body_0_input.png" "$GITHUB_WORKSPACE/output/r06/prep/head_0_input.png" --device cpu --no-remove-bg --output-dir "$GITHUB_WORKSPACE/output/r06/ai" --model-save-format glb --mc-resolution 256 --chunk-size 4096
           test -s "$GITHUB_WORKSPACE/output/r06/ai/0/mesh.glb"
