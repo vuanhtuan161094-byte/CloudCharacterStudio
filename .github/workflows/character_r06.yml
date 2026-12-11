@@ -1,0 +1,85 @@
+name: CHIBI01 R06 Hybrid Character
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'r06/**'
+      - '.github/workflows/character_r06.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chibi01-r06
+  cancel-in-progress: false
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      MAX_JOBS: '2'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy==1.26.4' 'Pillow==10.4.0' 'huggingface-hub==0.17.3' 'transformers==4.35.0' 'tokenizers==0.14.1' 'omegaconf==2.3.0' 'einops==0.7.0' 'trimesh==4.0.5' 'onnxruntime==1.20.1' 'opencv-python-headless<4.12' 'rembg==2.0.65' 'imageio[ffmpeg]' 'xatlas==0.0.9' 'moderngl==5.10.0' 'pybind11>=2.10,<3' scikit-build-core 'cmake<4' ninja
+          python -m pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
+          python -c "import torch, torchmcubes, transformers, rembg; print(torch.__version__)"
+      - name: Verify eight source reference derivatives and prepare individual views
+        run: |
+          python -m py_compile r06/prepare.py r06/build.py
+          python r06/prepare.py --refs r06/reference --out output/r06/prep
+      - name: Fresh isolated AI reconstruction of body and head
+        run: |
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git /tmp/TripoSR
+          git -C /tmp/TripoSR rev-parse HEAD > output/r06/upstream-revision.txt
+          cd /tmp/TripoSR
+          python run.py "$GITHUB_WORKSPACE/output/r06/prep/body_0_input.png" "$GITHUB_WORKSPACE/output/r06/prep/head_0_input.png" --device cpu --no-remove-bg --output-dir "$GITHUB_WORKSPACE/output/r06/ai" --model-save-format glb --mc-resolution 256 --chunk-size 4096
+          test -s "$GITHUB_WORKSPACE/output/r06/ai/0/mesh.glb"
+          test -s "$GITHUB_WORKSPACE/output/r06/ai/1/mesh.glb"
+      - name: Build independent hair garment armor weapon and actual character review
+        run: |
+          bash scripts/install_blender.sh
+          .blender/blender -b --factory-startup --python-exit-code 1 -P r06/build.py -- --prep output/r06/prep --ai output/r06/ai --out output/r06/review
+      - name: Verify genuine output and build comparison sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          from PIL import Image, ImageOps, ImageDraw
+          p=Path('output/r06/review')
+          d=json.loads((p/'manifest.json').read_text())
+          assert len(d['input_refs'])==8 and d['source_R05_used'] is False
+          assert d['visual_acceptance']=='PENDING' and d['rigging']=='NOT_DONE'
+          assert len(d['images'])==16 and len(d['ai_sources'])==2
+          assert all(x['objects']>0 for x in d['components'].values())
+          assert d['components']['03_Hair']['objects']>=20 and d['components']['05_LowerCostume']['objects']>=10
+          for n in d['images']:
+              im=Image.open(p/n); assert im.size==(768,896)
+          assert (p/'CHIBI01_R06_candidate.blend').read_bytes()[:7]==b'BLENDER'
+          for n in ['CHIBI01_R06_candidate.glb','CHIBI01_sword_R06.glb']:
+              assert (p/n).read_bytes()[:4]==b'glTF'
+          sources=[(Path('r06/reference/REF01.webp'),'REFERENCE - original concept'),(Path('r06/reference/REF02.webp'),'REFERENCE - four views')]
+          sources += [(p/n,n[:-4]) for n in d['images']]
+          sheet=Image.new('RGB',(4*336,5*418),(32,31,40));draw=ImageDraw.Draw(sheet)
+          for i,(path,label) in enumerate(sources):
+              im=ImageOps.contain(Image.open(path).convert('RGB'),(320,378));x=(i%4)*336;y=(i//4)*418
+              sheet.paste(im,(x+(336-im.width)//2,y+(378-im.height)//2));draw.text((x+10,y+389),label,fill=(235,235,240))
+          sheet.save(p/'R06_actual_render_review.png')
+          print('Technical gate only; visual acceptance pending.',d['components'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHIBI01-R06-hybrid-candidate
+          path: output/r06/
+          retention-days: 7
+          if-no-files-found: warn

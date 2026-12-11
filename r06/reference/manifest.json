@@ -1,0 +1,82 @@
+{
+  "REF01": {
+    "filename": "REF01.webp",
+    "size": [
+      1199,
+      1312
+    ],
+    "sha256": "2bb5c96aaaae068cf45607b6872ec43968c51a410b947e2359c1d484e4d6e787",
+    "source_file": "CHIBI01_REFERENCE_APPROVED.webp",
+    "bytes": 147658
+  },
+  "REF02": {
+    "filename": "REF02.webp",
+    "size": [
+      1920,
+      768
+    ],
+    "sha256": "70c49dd04198f0f2b73af19c825fbd25235bcb609db2aad7297a0f0db7371a92",
+    "source_file": "Regal Lavender Mage Turnaround Sheet.webp",
+    "bytes": 183650
+  },
+  "REF03": {
+    "filename": "REF03.webp",
+    "size": [
+      1920,
+      768
+    ],
+    "sha256": "4f2828c8725ce06ffbe6febd0b7b3eb5b733227a15a88df40bc922d5b4cfd9f4",
+    "source_file": "Bald Chibi Bodysuit Turnaround Sheet.webp",
+    "bytes": 40358
+  },
+  "REF04": {
+    "filename": "REF04.webp",
+    "size": [
+      1920,
+      640
+    ],
+    "sha256": "01733e22f8e2bb77cb5c3d78a589908f63c30bae965acf2fe05ac1cdce0735e3",
+    "source_file": "a_clean_high_resolution_stylized_3d_illustration.png",
+    "bytes": 44050
+  },
+  "REF05": {
+    "filename": "REF05.webp",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "854de87a4e85c43270329ce451180d4eb430caec3304e7682a786a65fa3533a6",
+    "source_file": "a_clean_glossy_high_detail_3d_styled_character_h.png",
+    "bytes": 155356
+  },
+  "REF06A": {
+    "filename": "REF06A.webp",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "2a4b79ffea521d90f56dbe7471131da0d2f6f3393b49945e56df1bd542995a2b",
+    "source_file": "a_highly_detailed_polished_game_style_3d_concept.png",
+    "bytes": 206578
+  },
+  "REF06B": {
+    "filename": "REF06B.webp",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "c47d61910409d1de795efa83b5bcecb163f23f5c5a6ef77d097f52e0625549fe",
+    "source_file": "a_highly_detailed_clean_orthographic_style_3d_st.png",
+    "bytes": 185100
+  },
+  "REF07": {
+    "filename": "REF07.webp",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "9f13029df2392b0f80df4e853f49200cd809df5313497934172e669c415ac008",
+    "source_file": "a_high_detail_clean_isolated_props_accessories.png",
+    "bytes": 153322
+  }
+}
