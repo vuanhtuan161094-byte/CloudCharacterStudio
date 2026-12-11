@@ -1,0 +1,32 @@
+name: Cloud Blender R02
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/studio.yml'
+      - 'scripts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloud-blender-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Blender LTS
+        run: bash scripts/install_blender.sh
+      - name: Render real abstract geometry
+        run: .blender/blender -b --factory-startup --python-exit-code 1 -P scripts/studio.py -- --mode probe --out output --resolution 512
+      - name: Validate outputs
+        run: python scripts/verify.py output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blender-probe
+          path: output/
+          retention-days: 3
+          if-no-files-found: warn

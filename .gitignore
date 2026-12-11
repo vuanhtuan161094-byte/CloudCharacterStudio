@@ -1,0 +1,8 @@
+.blender/
+output/
+reference/
+input/*.glb
+private_input.*
+*.blend
+*.glb
+__pycache__/
