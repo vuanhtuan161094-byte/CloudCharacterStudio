@@ -15,7 +15,7 @@ jobs:
       - name: Package Debian 13 Blender runtime for local headless work
         run: |
           mkdir -p /tmp/runtime
-          docker run --rm -v /tmp/runtime:/out debian:13-slim bash -euc '
+          docker run --rm -i -v /tmp/runtime:/out debian:13-slim bash -se <<'INNER'
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-numpy python3-pil
             blender -b --factory-startup --python-expr "import bpy; print(bpy.app.version_string)"
@@ -26,11 +26,11 @@ jobs:
                 cp -aL --parents "$f" /portable
               fi
             done
-            ldd /usr/bin/blender | awk '\$2=="=>" && \$3 ~ /^\// {print \$3}' | sort -u | while read -r f; do cp -aL --parents "$f" /portable; done
+            ldd /usr/bin/blender | awk '$2=="=>" && $3 ~ /^\// {print $3}' | sort -u | while read -r f; do cp -aL --parents "$f" /portable; done
             if [ -d /usr/lib/python3/dist-packages ]; then cp -a --parents /usr/lib/python3/dist-packages /portable; fi
             cd /portable
             tar -czf /out/blender-debian13.tar.gz .
-          '
+          INNER
           cd /tmp/runtime
           sha256sum blender-debian13.tar.gz > verified.sha256
           split -b 64M -d -a 2 blender-debian13.tar.gz part-
